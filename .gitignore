@@ -1,0 +1,58 @@
+# Environment & secret credential files (never commit)
+.env
+.env.local
+.env.*.local
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.crt
+*.cer
+*.pfx
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+credentials*.json
+serviceAccount*.json
+
+# Dependencies
+node_modules/
+**/node_modules/
+.pnp.*
+
+# Expo / React Native caches & builds
+.expo/
+.expo-shared/
+web-build/
+.metro-health-check*
+*.orig.*
+
+# Build outputs
+dist/
+**/dist/
+build/
+**/build/
+
+# User-uploaded images & verification documents
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Logs & debug files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

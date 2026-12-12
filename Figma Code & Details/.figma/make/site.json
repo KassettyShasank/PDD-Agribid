@@ -1,0 +1,10 @@
+{
+  "description": "Connect farmers directly with dealers to sell crops through a competitive bidding system, ensuring the best prices and streamlined transactions.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
