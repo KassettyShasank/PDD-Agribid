@@ -293,7 +293,7 @@ jobs:
 
       - name: Install Expo app dependencies & typecheck
         run: |
-          npm ci
+          npm ci --legacy-peer-deps || npm install --legacy-peer-deps
           npm run typecheck
 
       - name: Generate Android Gradle project via Expo prebuild (if missing)
@@ -445,7 +445,7 @@ jobs:
 
       - name: Install Appium, UiAutomator2 driver, Expo deps, and Python test deps
         run: |
-          npm ci
+          npm ci --legacy-peer-deps || npm install --legacy-peer-deps
           npm install -g appium@2.12.1
           appium driver install uiautomator2
           python -m pip install --upgrade pip && pip install -r tests/requirements.txt

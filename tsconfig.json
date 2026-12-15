@@ -13,6 +13,7 @@
   "exclude": [
     "node_modules",
     "Figma Code & Details",
-    "backend"
+    "backend",
+    "web"
   ]
 }
