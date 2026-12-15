@@ -59,5 +59,66 @@
       "p95_ms": 36.68,
       "p99_ms": 46.45
     }
+  },
+  {
+    "run_id": "49606211253",
+    "run_number": "10",
+    "run_url": "https://github.com/KassettyShasank/PDD-Agribid/actions/runs/49606211253",
+    "commit": "c768e1c",
+    "branch": "main",
+    "timestamp": "2026-12-15T18:05:24.768581+00:00",
+    "overall_status": "PASS",
+    "totals": {
+      "total": 28,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate": 100.0
+    },
+    "domains": {
+      "Appium Mobile": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 100.0
+      },
+      "Selenium Web": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 100.0
+      },
+      "Backend API": {
+        "total": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 100.0
+      },
+      "Security (SAST/DAST)": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 100.0
+      },
+      "Load Performance": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "pass_rate": 100.0
+      }
+    },
+    "load_metrics": {
+      "total_requests": 90,
+      "concurrency": 15,
+      "failures": 0,
+      "p50_ms": 20.93,
+      "p95_ms": 35.8,
+      "p99_ms": 46.89
+    }
   }
 ]

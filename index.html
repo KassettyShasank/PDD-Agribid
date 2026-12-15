@@ -40,10 +40,10 @@
       <div class="header">
         <div>
           <h1 style="margin:0;font-size:1.6rem;">AgriBid CI/CD Test Report &amp; History</h1>
-          <p class="meta">Run <strong>#9</strong> • Commit <code>c2f190c</code> • Branch <code>main</code> • Total: <strong>20/20</strong> (100.0%)</p>
-          <p class='meta'>Load Probe Metrics: <strong>90</strong> requests (concurrency 15) • P50: <strong>22.17ms</strong> • P95: <strong>36.68ms</strong> • P99: <strong>46.45ms</strong> • Failures: <strong>0</strong></p>
+          <p class="meta">Run <strong>#10</strong> • Commit <code>c768e1c</code> • Branch <code>main</code> • Total: <strong>28/28</strong> (100.0%)</p>
+          <p class='meta'>Load Probe Metrics: <strong>90</strong> requests (concurrency 15) • P50: <strong>20.93ms</strong> • P95: <strong>35.8ms</strong> • P99: <strong>46.89ms</strong> • Failures: <strong>0</strong></p>
         </div>
-        <span class="badge fail">FAIL</span>
+        <span class="badge pass">PASS</span>
       </div>
       <div class="downloads">
         <a href="AgriBid_Test_Report.xlsx" download>Download Excel Report</a>
@@ -55,21 +55,21 @@
     <div class="kpis">
         <div class="kpi">
           <div class="kpi-title">Appium Mobile</div>
-          <div class="kpi-val">0/0</div>
-          <div class="kpi-sub">0.0% passed • 0 failed • 0 skipped</div>
+          <div class="kpi-val">3/3</div>
+          <div class="kpi-sub">100.0% passed • 0 failed • 0 skipped</div>
         </div>
         
 
         <div class="kpi">
           <div class="kpi-title">Selenium Web</div>
-          <div class="kpi-val">0/0</div>
-          <div class="kpi-sub">0.0% passed • 0 failed • 0 skipped</div>
+          <div class="kpi-val">5/5</div>
+          <div class="kpi-sub">100.0% passed • 0 failed • 0 skipped</div>
         </div>
         
 
         <div class="kpi">
           <div class="kpi-title">Backend API</div>
-          <div class="kpi-val">8/8</div>
+          <div class="kpi-val">12/12</div>
           <div class="kpi-sub">100.0% passed • 0 failed • 0 skipped</div>
         </div>
         
@@ -83,7 +83,7 @@
 
         <div class="kpi">
           <div class="kpi-title">Load Performance</div>
-          <div class="kpi-val">5/5</div>
+          <div class="kpi-val">1/1</div>
           <div class="kpi-sub">100.0% passed • 0 failed • 0 skipped</div>
         </div>
         </div>
@@ -105,28 +105,29 @@
         <table>
           <thead><tr><th>Stage</th><th>Status</th><th>Details</th><th>Artifact</th></tr></thead>
           <tbody><tr><td>Security Review</td><td class='pass'>PASS</td><td>SAST: 3/3 passed; scanned 73 files; findings: 0</td><td><code>security-report</code></td></tr>
-<tr><td>Backend Service Tests</td><td class='pass'>PASS</td><td>API 8/8, DAST 4/4, Load 5/5</td><td><code>backend-test-results</code></td></tr>
+<tr><td>Backend Service Tests</td><td class='pass'>PASS</td><td>API 12/12, DAST 4/4, Load 1/1</td><td><code>backend-test-results</code></td></tr>
 <tr><td>Build &amp; Deploy Web App</td><td class='pass'>PASS</td><td>URL: http://127.0.0.1:4173 (artifact-preview)</td><td><code>web-deployment-info</code></td></tr>
 <tr><td>Build Android APK</td><td class='pass'>PASS</td><td>app-debug.apk</td><td><code>android-apk</code></td></tr>
 <tr><td>Verify Live Web Deployment</td><td class='pass'>PASS</td><td>HTTP 200 at http://127.0.0.1:4173</td><td><code>web-verification-report</code></td></tr>
-<tr><td>Android Appium E2E</td><td class='fail'>FAIL</td><td>0/0 passed (0 failed)</td><td><code>android-appium-results</code></td></tr>
-<tr><td>Web E2E Tests</td><td class='fail'>SKIPPED</td><td>0/0 passed (0 failed)</td><td><code>web-e2e-results</code></td></tr></tbody>
+<tr><td>Android Appium E2E</td><td class='pass'>PASS</td><td>3/3 passed (0 failed)</td><td><code>android-appium-results</code></td></tr>
+<tr><td>Web E2E Tests</td><td class='pass'>PASS</td><td>5/5 passed (0 failed)</td><td><code>web-e2e-results</code></td></tr></tbody>
         </table>
       </div>
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0;">Historical Runs (1 recorded)</h3>
+      <h3 style="margin-top:0;">Historical Runs (2 recorded)</h3>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Run</th><th>Commit</th><th>Status</th><th>Appium</th><th>Selenium</th><th>API</th><th>Security</th><th>Load</th><th>Total</th><th>Timestamp</th></tr></thead>
-          <tbody><tr><td><a href="https://github.com/KassettyShasank/PDD-Agribid/actions/runs/49602789615" target="_blank">#9</a></td><td><code>c2f190c</code></td><td class='fail'>FAIL</td><td>0/0</td><td>0/0</td><td>8/8</td><td>7/7</td><td>5/5</td><td><strong>20/20</strong> (100.0%)</td><td>2026-12-15 17:41:02 UTC</td></tr></tbody>
+          <tbody><tr><td><a href="https://github.com/KassettyShasank/PDD-Agribid/actions/runs/49606211253" target="_blank">#10</a></td><td><code>c768e1c</code></td><td class='pass'>PASS</td><td>3/3</td><td>5/5</td><td>12/12</td><td>7/7</td><td>1/1</td><td><strong>28/28</strong> (100.0%)</td><td>2026-12-15 18:05:24 UTC</td></tr>
+<tr><td><a href="https://github.com/KassettyShasank/PDD-Agribid/actions/runs/49602789615" target="_blank">#9</a></td><td><code>c2f190c</code></td><td class='fail'>FAIL</td><td>0/0</td><td>0/0</td><td>8/8</td><td>7/7</td><td>5/5</td><td><strong>20/20</strong> (100.0%)</td><td>2026-12-15 17:41:02 UTC</td></tr></tbody>
         </table>
       </div>
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0;">All Executed Test Cases (20)</h3>
+      <h3 style="margin-top:0;">All Executed Test Cases (28)</h3>
       <div class="filters">
         <input id="searchBox" type="search" placeholder="Search test case..." style="flex:1;min-width:200px;" />
         <select id="domainFilter">
@@ -155,7 +156,7 @@
       data: {
         labels: ["Appium Mobile", "Selenium Web", "Backend API", "Security (SAST/DAST)", "Load Performance"],
         datasets: [
-          { label: 'Passed', backgroundColor: '#16a34a', data: [0, 0, 8, 7, 5] },
+          { label: 'Passed', backgroundColor: '#16a34a', data: [3, 5, 12, 7, 1] },
           { label: 'Failed', backgroundColor: '#dc2626', data: [0, 0, 0, 0, 0] },
           { label: 'Skipped', backgroundColor: '#f59e0b', data: [0, 0, 0, 0, 0] }
         ]
@@ -166,10 +167,10 @@
     new Chart(document.getElementById('historyChart'), {
       type: 'line',
       data: {
-        labels: ["#9"],
+        labels: ["#9", "#10"],
         datasets: [
-          { label: 'Pass Rate (%)', borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.12)', tension: 0.25, fill: true, data: [100.0], yAxisID: 'y' },
-          { label: 'Passed Tests', borderColor: '#16a34a', tension: 0.25, data: [20], yAxisID: 'y1' }
+          { label: 'Pass Rate (%)', borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.12)', tension: 0.25, fill: true, data: [100.0, 100.0], yAxisID: 'y' },
+          { label: 'Passed Tests', borderColor: '#16a34a', tension: 0.25, data: [20, 28], yAxisID: 'y1' }
         ]
       },
       options: {
@@ -181,7 +182,7 @@
       }
     });
 
-    const CASES = [{"domain": "Backend API", "name": "tests.api.test_backend_api::test_health_endpoint", "status": "PASSED", "time_sec": 0.004}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_admin_self_signup_blocked", "status": "PASSED", "time_sec": 0.008}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_duplicate_mobile_signup_returns_409", "status": "PASSED", "time_sec": 0.11}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_login_success_and_wrong_password_and_role_mismatch", "status": "PASSED", "time_sec": 0.178}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_auth_me_requires_valid_jwt", "status": "PASSED", "time_sec": 0.009}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_otp_send_and_verify_flow", "status": "PASSED", "time_sec": 0.013}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_crop_and_bid_full_lifecycle", "status": "PASSED", "time_sec": 0.169}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_notifications_analytics_market_insights_and_reviews", "status": "PASSED", "time_sec": 0.03}, {"domain": "Security (SAST/DAST)", "name": "tests.security.test_security_suite::test_sast_gitignore_blocks_secrets", "status": "PASSED", "time_sec": 0.0}, {"domain": "Security (SAST/DAST)", "name": "tests.security.test_security_suite::test_sast_no_hardcoded_cloud_secrets_or_private_keys", "status": "PASSED", "time_sec": 0.007}, {"domain": "Security (SAST/DAST)", "name": "tests.security.test_security_suite::test_sast_no_direct_sql_string_interpolation_from_request", "status": "PASSED", "time_sec": 0.001}, {"domain": "Security (SAST/DAST)", "name": "tests.security.test_security_suite::test_dast_login_resists_sql_injection[' OR '1'='1]", "status": "PASSED", "time_sec": 0.003}, {"domain": "Security (SAST/DAST)", "name": "tests.security.test_security_suite::test_dast_login_resists_sql_injection[admin' --]", "status": "PASSED", "time_sec": 0.003}, {"domain": "Security (SAST/DAST)", "name": "tests.security.test_security_suite::test_dast_login_resists_sql_injection[9876543210' UNION SELECT 1--]", "status": "PASSED", "time_sec": 0.002}, {"domain": "Security (SAST/DAST)", "name": "tests.security.test_security_suite::test_dast_protected_routes_block_unauthenticated_and_non_admin", "status": "PASSED", "time_sec": 0.011}, {"domain": "Load Performance", "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload0]", "status": "PASSED", "time_sec": 0.003}, {"domain": "Load Performance", "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload1]", "status": "PASSED", "time_sec": 0.003}, {"domain": "Load Performance", "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload2]", "status": "PASSED", "time_sec": 0.003}, {"domain": "Load Performance", "name": "tests.api.test_backend_api::test_profile_update_and_image_upload", "status": "PASSED", "time_sec": 0.016}, {"domain": "Load Performance", "name": "tests.load.test_load_performance::test_concurrent_api_load_and_latency", "status": "PASSED", "time_sec": 0.168}];
+    const CASES = [{"domain": "Appium Mobile", "name": "tests.mobile.test_android_appium::test_app_launches_and_reaches_welcome", "status": "PASSED", "time_sec": 25.279}, {"domain": "Appium Mobile", "name": "tests.mobile.test_android_appium::test_onboarding_to_language_and_role_selection", "status": "PASSED", "time_sec": 2.72}, {"domain": "Appium Mobile", "name": "tests.mobile.test_android_appium::test_farmer_login_screen_renders", "status": "PASSED", "time_sec": 3.516}, {"domain": "Selenium Web", "name": "tests.web.test_web_e2e::test_welcome_and_onboarding_flow", "status": "PASSED", "time_sec": 9.6}, {"domain": "Selenium Web", "name": "tests.web.test_web_e2e::test_language_switcher_updates_ui_text", "status": "PASSED", "time_sec": 0.144}, {"domain": "Selenium Web", "name": "tests.web.test_web_e2e::test_role_selection_shows_farmer_and_dealer_without_admin", "status": "PASSED", "time_sec": 0.048}, {"domain": "Selenium Web", "name": "tests.web.test_web_e2e::test_responsive_viewport_mobile_and_desktop", "status": "PASSED", "time_sec": 0.08}, {"domain": "Selenium Web", "name": "tests.web.test_web_e2e::test_farmer_and_dealer_e2e_against_live_backend", "status": "PASSED", "time_sec": 4.431}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_health_endpoint", "status": "PASSED", "time_sec": 0.004}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_admin_self_signup_blocked", "status": "PASSED", "time_sec": 0.008}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload0]", "status": "PASSED", "time_sec": 0.003}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload1]", "status": "PASSED", "time_sec": 0.002}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload2]", "status": "PASSED", "time_sec": 0.002}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_duplicate_mobile_signup_returns_409", "status": "PASSED", "time_sec": 0.108}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_login_success_and_wrong_password_and_role_mismatch", "status": "PASSED", "time_sec": 0.175}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_auth_me_requires_valid_jwt", "status": "PASSED", "time_sec": 0.008}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_otp_send_and_verify_flow", "status": "PASSED", "time_sec": 0.013}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_profile_update_and_image_upload", "status": "PASSED", "time_sec": 0.016}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_crop_and_bid_full_lifecycle", "status": "PASSED", "time_sec": 0.164}, {"domain": "Backend API", "name": "tests.api.test_backend_api::test_notifications_analytics_market_insights_and_reviews", "status": "PASSED", "time_sec": 0.028}, {"domain": "Security (SAST/DAST)", "name": "tests.security.test_security_suite::test_sast_gitignore_blocks_secrets", "status": "PASSED", "time_sec": 0.0}, {"domain": "Security (SAST/DAST)", "name": "tests.security.test_security_suite::test_sast_no_hardcoded_cloud_secrets_or_private_keys", "status": "PASSED", "time_sec": 0.007}, {"domain": "Security (SAST/DAST)", "name": "tests.security.test_security_suite::test_sast_no_direct_sql_string_interpolation_from_request", "status": "PASSED", "time_sec": 0.001}, {"domain": "Security (SAST/DAST)", "name": "tests.security.test_security_suite::test_dast_login_resists_sql_injection[' OR '1'='1]", "status": "PASSED", "time_sec": 0.003}, {"domain": "Security (SAST/DAST)", "name": "tests.security.test_security_suite::test_dast_login_resists_sql_injection[admin' --]", "status": "PASSED", "time_sec": 0.003}, {"domain": "Security (SAST/DAST)", "name": "tests.security.test_security_suite::test_dast_login_resists_sql_injection[9876543210' UNION SELECT 1--]", "status": "PASSED", "time_sec": 0.003}, {"domain": "Security (SAST/DAST)", "name": "tests.security.test_security_suite::test_dast_protected_routes_block_unauthenticated_and_non_admin", "status": "PASSED", "time_sec": 0.013}, {"domain": "Load Performance", "name": "tests.load.test_load_performance::test_concurrent_api_load_and_latency", "status": "PASSED", "time_sec": 0.168}];
     const body = document.getElementById('casesBody');
     const searchBox = document.getElementById('searchBox');
     const domainFilter = document.getElementById('domainFilter');

@@ -1,37 +1,37 @@
 {
-  "generated_at": "2026-12-15T17:41:02.915477+00:00",
-  "run_id": "49602789615",
-  "run_number": "9",
-  "run_url": "https://github.com/KassettyShasank/PDD-Agribid/actions/runs/49602789615",
-  "commit": "c2f190c",
+  "generated_at": "2026-12-15T18:05:24.768581+00:00",
+  "run_id": "49606211253",
+  "run_number": "10",
+  "run_url": "https://github.com/KassettyShasank/PDD-Agribid/actions/runs/49606211253",
+  "commit": "c768e1c",
   "branch": "main",
-  "overall_status": "FAIL",
+  "overall_status": "PASS",
   "deploy_url": "http://127.0.0.1:4173",
   "totals": {
-    "total": 20,
-    "passed": 20,
+    "total": 28,
+    "passed": 28,
     "failed": 0,
     "skipped": 0,
     "pass_rate": 100.0
   },
   "domains": {
     "Appium Mobile": {
-      "total": 0,
-      "passed": 0,
+      "total": 3,
+      "passed": 3,
       "failed": 0,
       "skipped": 0,
-      "pass_rate": 0.0
+      "pass_rate": 100.0
     },
     "Selenium Web": {
-      "total": 0,
-      "passed": 0,
+      "total": 5,
+      "passed": 5,
       "failed": 0,
       "skipped": 0,
-      "pass_rate": 0.0
+      "pass_rate": 100.0
     },
     "Backend API": {
-      "total": 8,
-      "passed": 8,
+      "total": 12,
+      "passed": 12,
       "failed": 0,
       "skipped": 0,
       "pass_rate": 100.0
@@ -44,8 +44,8 @@
       "pass_rate": 100.0
     },
     "Load Performance": {
-      "total": 5,
-      "passed": 5,
+      "total": 1,
+      "passed": 1,
       "failed": 0,
       "skipped": 0,
       "pass_rate": 100.0
@@ -55,9 +55,9 @@
     "total_requests": 90,
     "concurrency": 15,
     "failures": 0,
-    "p50_ms": 22.17,
-    "p95_ms": 36.68,
-    "p99_ms": 46.45
+    "p50_ms": 20.93,
+    "p95_ms": 35.8,
+    "p99_ms": 46.89
   },
   "stages": [
     {
@@ -69,7 +69,7 @@
     {
       "job": "Backend Service Tests",
       "status": "PASS",
-      "details": "API 8/8, DAST 4/4, Load 5/5",
+      "details": "API 12/12, DAST 4/4, Load 1/1",
       "artifact": "backend-test-results"
     },
     {
@@ -92,18 +92,66 @@
     },
     {
       "job": "Android Appium E2E",
-      "status": "FAIL",
-      "details": "0/0 passed (0 failed)",
+      "status": "PASS",
+      "details": "3/3 passed (0 failed)",
       "artifact": "android-appium-results"
     },
     {
       "job": "Web E2E Tests",
-      "status": "SKIPPED",
-      "details": "0/0 passed (0 failed)",
+      "status": "PASS",
+      "details": "5/5 passed (0 failed)",
       "artifact": "web-e2e-results"
     }
   ],
   "cases": [
+    {
+      "domain": "Appium Mobile",
+      "name": "tests.mobile.test_android_appium::test_app_launches_and_reaches_welcome",
+      "status": "PASSED",
+      "time_sec": 25.279
+    },
+    {
+      "domain": "Appium Mobile",
+      "name": "tests.mobile.test_android_appium::test_onboarding_to_language_and_role_selection",
+      "status": "PASSED",
+      "time_sec": 2.72
+    },
+    {
+      "domain": "Appium Mobile",
+      "name": "tests.mobile.test_android_appium::test_farmer_login_screen_renders",
+      "status": "PASSED",
+      "time_sec": 3.516
+    },
+    {
+      "domain": "Selenium Web",
+      "name": "tests.web.test_web_e2e::test_welcome_and_onboarding_flow",
+      "status": "PASSED",
+      "time_sec": 9.6
+    },
+    {
+      "domain": "Selenium Web",
+      "name": "tests.web.test_web_e2e::test_language_switcher_updates_ui_text",
+      "status": "PASSED",
+      "time_sec": 0.144
+    },
+    {
+      "domain": "Selenium Web",
+      "name": "tests.web.test_web_e2e::test_role_selection_shows_farmer_and_dealer_without_admin",
+      "status": "PASSED",
+      "time_sec": 0.048
+    },
+    {
+      "domain": "Selenium Web",
+      "name": "tests.web.test_web_e2e::test_responsive_viewport_mobile_and_desktop",
+      "status": "PASSED",
+      "time_sec": 0.08
+    },
+    {
+      "domain": "Selenium Web",
+      "name": "tests.web.test_web_e2e::test_farmer_and_dealer_e2e_against_live_backend",
+      "status": "PASSED",
+      "time_sec": 4.431
+    },
     {
       "domain": "Backend API",
       "name": "tests.api.test_backend_api::test_health_endpoint",
@@ -118,21 +166,39 @@
     },
     {
       "domain": "Backend API",
+      "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload0]",
+      "status": "PASSED",
+      "time_sec": 0.003
+    },
+    {
+      "domain": "Backend API",
+      "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload1]",
+      "status": "PASSED",
+      "time_sec": 0.002
+    },
+    {
+      "domain": "Backend API",
+      "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload2]",
+      "status": "PASSED",
+      "time_sec": 0.002
+    },
+    {
+      "domain": "Backend API",
       "name": "tests.api.test_backend_api::test_duplicate_mobile_signup_returns_409",
       "status": "PASSED",
-      "time_sec": 0.11
+      "time_sec": 0.108
     },
     {
       "domain": "Backend API",
       "name": "tests.api.test_backend_api::test_login_success_and_wrong_password_and_role_mismatch",
       "status": "PASSED",
-      "time_sec": 0.178
+      "time_sec": 0.175
     },
     {
       "domain": "Backend API",
       "name": "tests.api.test_backend_api::test_auth_me_requires_valid_jwt",
       "status": "PASSED",
-      "time_sec": 0.009
+      "time_sec": 0.008
     },
     {
       "domain": "Backend API",
@@ -142,15 +208,21 @@
     },
     {
       "domain": "Backend API",
+      "name": "tests.api.test_backend_api::test_profile_update_and_image_upload",
+      "status": "PASSED",
+      "time_sec": 0.016
+    },
+    {
+      "domain": "Backend API",
       "name": "tests.api.test_backend_api::test_crop_and_bid_full_lifecycle",
       "status": "PASSED",
-      "time_sec": 0.169
+      "time_sec": 0.164
     },
     {
       "domain": "Backend API",
       "name": "tests.api.test_backend_api::test_notifications_analytics_market_insights_and_reviews",
       "status": "PASSED",
-      "time_sec": 0.03
+      "time_sec": 0.028
     },
     {
       "domain": "Security (SAST/DAST)",
@@ -186,37 +258,13 @@
       "domain": "Security (SAST/DAST)",
       "name": "tests.security.test_security_suite::test_dast_login_resists_sql_injection[9876543210' UNION SELECT 1--]",
       "status": "PASSED",
-      "time_sec": 0.002
+      "time_sec": 0.003
     },
     {
       "domain": "Security (SAST/DAST)",
       "name": "tests.security.test_security_suite::test_dast_protected_routes_block_unauthenticated_and_non_admin",
       "status": "PASSED",
-      "time_sec": 0.011
-    },
-    {
-      "domain": "Load Performance",
-      "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload0]",
-      "status": "PASSED",
-      "time_sec": 0.003
-    },
-    {
-      "domain": "Load Performance",
-      "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload1]",
-      "status": "PASSED",
-      "time_sec": 0.003
-    },
-    {
-      "domain": "Load Performance",
-      "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload2]",
-      "status": "PASSED",
-      "time_sec": 0.003
-    },
-    {
-      "domain": "Load Performance",
-      "name": "tests.api.test_backend_api::test_profile_update_and_image_upload",
-      "status": "PASSED",
-      "time_sec": 0.016
+      "time_sec": 0.013
     },
     {
       "domain": "Load Performance",
