@@ -617,9 +617,13 @@ jobs:
       - verify-live-web
     if: ${{ always() }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -636,7 +640,16 @@ jobs:
         with:
           path: downloaded-artifacts
 
-      - name: Generate unified JSON, HTML, Excel, and Step Summary reports
+      - name: Restore previous run history from gh-pages (if available)
+        run: |
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch origin gh-pages --depth=1
+            git show origin/gh-pages:history.json > prev-history.json 2>/dev/null || echo "[]" > prev-history.json
+          else
+            echo "[]" > prev-history.json
+          fi
+
+      - name: Generate unified JSON, HTML, Excel, History, and Step Summary reports
         id: gen_report
         continue-on-error: true
         run: |
@@ -644,8 +657,14 @@ jobs:
           python tests/reporting/generate_unified_report.py \
             --artifacts-dir downloaded-artifacts \
             --out-dir reports/unified \
+            --history-file prev-history.json \
             --verify-web-result "${{ needs.verify-live-web.result }}" \
             --web-e2e-result "${{ needs.web-e2e-tests.result }}" \
+            --run-id "${{ github.run_id }}" \
+            --run-number "${{ github.run_number }}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --commit-sha "${{ github.sha }}" \
+            --branch "${{ github.ref_name }}" \
             --step-summary "$GITHUB_STEP_SUMMARY"
 
       - name: Upload unified CI report artifact
@@ -655,6 +674,15 @@ jobs:
           name: unified-ci-report
           path: reports/unified/
           retention-days: 30
+
+      - name: Publish interactive report & history to gh-pages branch
+        if: always()
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./reports/unified
+          keep_files: false
 
       - name: Enforce truthful pipeline exit status
         if: steps.gen_report.outcome == 'failure'
