@@ -276,8 +276,20 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure pre-installed Android SDK & accept licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [ ! -d "$SDK_DIR" ]; then
+            echo "Android SDK not found at $SDK_DIR" >&2
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "$SDK_DIR/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
+          sudo chmod -R a+rwX "$SDK_DIR" || true
+          mkdir -p "$SDK_DIR/licenses"
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
 
       - name: Install Expo app dependencies & typecheck
         run: |
@@ -294,7 +306,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --max-workers=2
 
       - name: Locate generated APK
         id: apk_locate
@@ -431,8 +443,9 @@ jobs:
           cache: pip
           cache-dependency-path: tests/requirements.txt
 
-      - name: Install Appium, UiAutomator2 driver, and Python test deps
+      - name: Install Appium, UiAutomator2 driver, Expo deps, and Python test deps
         run: |
+          npm ci
           npm install -g appium@2.12.1
           appium driver install uiautomator2
           python -m pip install --upgrade pip && pip install -r tests/requirements.txt
@@ -443,7 +456,7 @@ jobs:
             sudo chmod 666 /dev/kvm || true
           fi
 
-      - name: Boot Android emulator, install APK, start Appium, and run E2E tests
+      - name: Boot Android emulator, install APK, start Metro + Appium, and run E2E tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -454,12 +467,23 @@ jobs:
           disable-animations: true
           script: |
             mkdir -p reports/android-appium
+            adb reverse tcp:8081 tcp:8081 || true
+            npx expo start --port 8081 > reports/android-appium/metro.log 2>&1 &
+            METRO_PID=$!
+
+            for i in $(seq 1 40); do
+              if curl -fsS http://127.0.0.1:8081/status >/dev/null 2>&1; then
+                break
+              fi
+              sleep 1
+            done
+
             adb install -r downloaded-apk/app-debug.apk
             adb shell monkey -p com.agribid.app -c android.intent.category.LAUNCHER 1 || true
 
             appium --port 4723 > reports/android-appium/appium.log 2>&1 &
             APPIUM_PID=$!
-            trap "adb logcat -d > reports/android-appium/logcat.txt || true; kill $APPIUM_PID 2>/dev/null || true" EXIT
+            trap "adb logcat -d > reports/android-appium/logcat.txt || true; kill $APPIUM_PID $METRO_PID 2>/dev/null || true" EXIT
 
             for i in $(seq 1 30); do
               if curl -fsS http://127.0.0.1:4723/status >/dev/null 2>&1; then
