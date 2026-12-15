@@ -301,7 +301,8 @@ jobs:
           if [ ! -d "android" ]; then
             npx expo prebuild --platform android --non-interactive
           fi
-          node -e "const fs=require('fs'), p='android/app/build.gradle'; let s=fs.readFileSync(p,'utf8'); if (/debuggableVariants\s*=/.test(s)) { s=s.replace(/debuggableVariants\s*=.*$/m, '    debuggableVariants = []'); } else { s=s.replace(/react\s*\{/, 'react {\n    debuggableVariants = []'); } fs.writeFileSync(p,s);"
+          node -e "const fs=require('fs'), p='android/app/build.gradle'; let s=fs.readFileSync(p,'utf8'); s=s.replace(/^[ \t]*debuggableVariants\s*=.*$\r?\n?/gm, ''); if (!/react\s*\{/.test(s)) { console.error('react {} block not found'); process.exit(1); } s=s.replace(/react\s*\{/, 'react {\n    debuggableVariants = []'); fs.writeFileSync(p,s);"
+          grep -n -C 3 "debuggableVariants" android/app/build.gradle
 
       - name: Build Android debug APK
         run: |
@@ -321,6 +322,8 @@ jobs:
           cp "$APK_PATH" reports/android-apk/app-debug.apk
           echo "apk_name=$(basename "$APK_PATH")" >> "$GITHUB_OUTPUT"
           ls -lh reports/android-apk/app-debug.apk
+          echo "Verifying embedded JS bundle inside APK:"
+          unzip -l reports/android-apk/app-debug.apk | grep "index.android.bundle"
 
       - name: Record job status
         if: always()

@@ -29,9 +29,15 @@ def driver():
     opts.uiautomator2_server_install_timeout = 60000
     opts.uiautomator2_server_launch_timeout = 60000
     opts.disable_window_animation = True
-    if ANDROID_APK_PATH and Path(ANDROID_APK_PATH).exists():
+    opts.set_capability("appium:settings[waitForIdleTimeout]", 0)
+    use_installed = os.getenv("ANDROID_USE_INSTALLED_APK", "false").lower() == "true"
+    if not use_installed and ANDROID_APK_PATH and Path(ANDROID_APK_PATH).exists():
         opts.app = str(Path(ANDROID_APK_PATH).resolve())
-    opts.no_reset = False
+        opts.no_reset = False
+    else:
+        opts.no_reset = True
+        opts.force_app_launch = True
+        opts.should_terminate_app = True
     opts.new_command_timeout = 120
 
     drv = webdriver.Remote(APPIUM_SERVER_URL, options=opts)
@@ -46,10 +52,16 @@ def save_failure_screenshot(request, driver):
     if rep and rep.failed:
         shot_dir = Path(os.getenv("REPORT_DIR", "reports")) / "android-screenshots"
         shot_dir.mkdir(parents=True, exist_ok=True)
-        driver.save_screenshot(str(shot_dir / f"{request.node.name}.png"))
-        (shot_dir / f"{request.node.name}.xml").write_text(
-            driver.page_source, encoding="utf-8"
-        )
+        try:
+            driver.save_screenshot(str(shot_dir / f"{request.node.name}.png"))
+        except Exception:
+            pass
+        try:
+            (shot_dir / f"{request.node.name}.xml").write_text(
+                driver.page_source, encoding="utf-8"
+            )
+        except Exception:
+            pass
 
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
