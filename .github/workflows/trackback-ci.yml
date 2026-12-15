@@ -1,0 +1,662 @@
+name: TrackBack CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trackback-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ============================================================================
+  # JOB 1 — SECURITY REVIEW (Parallel Entry)
+  # ============================================================================
+  security-review:
+    name: "🔒 Security Review"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+
+      - name: Install Python test dependencies
+        run: python -m pip install --upgrade pip && pip install -r tests/requirements.txt
+
+      - name: Prepare security reports directory
+        run: mkdir -p reports/security
+
+      - name: Run npm dependency audit (root, backend, web)
+        run: |
+          npm audit --package-lock-only --audit-level=high --json > reports/security/npm-audit-root.json || true
+          (cd backend && npm audit --package-lock-only --audit-level=high --json > ../reports/security/npm-audit-backend.json || true)
+          (cd web && npm audit --package-lock-only --audit-level=high --json > ../reports/security/npm-audit-web.json || true)
+
+      - name: Optional Semgrep SAST scan
+        run: |
+          if command -v semgrep >/dev/null 2>&1; then
+            semgrep --config auto --json -o reports/security/semgrep.json src backend/src web/src || true
+          else
+            echo '{"tool":"semgrep","status":"skipped-not-installed"}' > reports/security/semgrep.json
+          fi
+
+      - name: Run SAST security checks
+        env:
+          REPORT_DIR: reports/security
+        run: |
+          pytest tests/security/test_security_suite.py -m sast \
+            --junitxml=reports/security/sast-junit.xml \
+            --html=reports/security/sast-report.html --self-contained-html
+
+      - name: Record job status
+        if: always()
+        run: |
+          echo "{\"status\": \"${{ job.status }}\"}" > reports/security/job-status.json
+
+      - name: Upload security report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-report
+          path: reports/security/
+          retention-days: 30
+
+  # ============================================================================
+  # JOB 2 — BACKEND SERVICE TESTS (Parallel Entry)
+  # ============================================================================
+  backend-service-tests:
+    name: "⚙️ Backend Service Tests"
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: agribid
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+
+      - name: Install backend dependencies & build
+        working-directory: backend
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
+      - name: Initialize MySQL schema & seed data
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y mysql-client
+          mysql -h 127.0.0.1 -P 3306 -u root < database/schema.sql
+          mysql -h 127.0.0.1 -P 3306 -u root agribid < database/seed.sql
+
+      - name: Install Python test dependencies
+        run: python -m pip install --upgrade pip && pip install -r tests/requirements.txt
+
+      - name: Start backend service and run API, DAST, and load suites
+        env:
+          PORT: "4000"
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_PORT: "3306"
+          MYSQL_USER: root
+          MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+          MYSQL_DATABASE: agribid
+          API_BASE_URL: http://127.0.0.1:4000
+          REPORT_DIR: reports/backend
+        run: |
+          mkdir -p reports/backend
+          if [ -n "${{ secrets.JWT_SECRET }}" ]; then
+            export JWT_SECRET="${{ secrets.JWT_SECRET }}"
+          else
+            export JWT_SECRET="$(openssl rand -hex 24)"
+          fi
+
+          node backend/dist/index.js > reports/backend/server.log 2>&1 &
+          BACKEND_PID=$!
+          trap "kill $BACKEND_PID 2>/dev/null || true" EXIT
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4000/health >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4000/health
+
+          pytest \
+            tests/api/test_backend_api.py \
+            tests/security/test_security_suite.py \
+            tests/load/test_load_performance.py \
+            -m "not sast" \
+            --junitxml=reports/backend/backend-junit.xml \
+            --html=reports/backend/backend-report.html --self-contained-html
+
+      - name: Record job status
+        if: always()
+        run: |
+          mkdir -p reports/backend
+          echo "{\"status\": \"${{ job.status }}\"}" > reports/backend/job-status.json
+
+      - name: Upload backend test results artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: reports/backend/
+          retention-days: 30
+
+  # ============================================================================
+  # JOB 3 — BUILD & DEPLOY WEB APP (Parallel Entry)
+  # ============================================================================
+  build-deploy-web:
+    name: "🔨 Build & Deploy Web App"
+    runs-on: ubuntu-latest
+    outputs:
+      deploy_url: ${{ steps.deploy_meta.outputs.deploy_url }}
+      deploy_mode: ${{ steps.deploy_meta.outputs.deploy_mode }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies, typecheck, and build
+        working-directory: web
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL || '' }}
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
+      - name: Optional external deploy (Vercel if secrets configured) & export URL
+        id: deploy_meta
+        run: |
+          mkdir -p web-bundle
+          cp -r web/dist web-bundle/dist
+
+          DEPLOY_URL="${{ vars.WEB_DEPLOY_URL }}"
+          DEPLOY_MODE="artifact-preview"
+
+          if [ -n "${{ secrets.VERCEL_TOKEN }}" ] && [ -n "${{ secrets.VERCEL_ORG_ID }}" ] && [ -n "${{ secrets.VERCEL_PROJECT_ID }}" ]; then
+            npx vercel pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
+            DEPLOY_URL=$(npx vercel deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}")
+            DEPLOY_MODE="external"
+          elif [ -n "$DEPLOY_URL" ]; then
+            DEPLOY_MODE="external"
+          else
+            DEPLOY_URL="http://127.0.0.1:4173"
+          fi
+
+          echo "deploy_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
+          echo "deploy_mode=$DEPLOY_MODE" >> "$GITHUB_OUTPUT"
+
+          D_URL="$DEPLOY_URL" D_MODE="$DEPLOY_MODE" node -e "require('fs').writeFileSync('web-bundle/deployment-meta.json', JSON.stringify({ deploy_url: process.env.D_URL, deploy_mode: process.env.D_MODE }, null, 2))"
+
+      - name: Record job status
+        if: always()
+        run: |
+          mkdir -p web-bundle
+          echo "{\"status\": \"${{ job.status }}\"}" > web-bundle/job-status.json
+
+      - name: Upload web build & deployment info artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-deployment-info
+          path: web-bundle/
+          retention-days: 30
+
+  # ============================================================================
+  # JOB 4 — BUILD ANDROID APK (Parallel Entry)
+  # ============================================================================
+  build-android-apk:
+    name: "🔨 Build Android APK"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Expo app dependencies & typecheck
+        run: |
+          npm ci
+          npm run typecheck
+
+      - name: Generate Android Gradle project via Expo prebuild (if missing)
+        run: |
+          if [ ! -d "android" ]; then
+            npx expo prebuild --platform android --non-interactive
+          fi
+
+      - name: Build Android debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Locate generated APK
+        id: apk_locate
+        run: |
+          mkdir -p reports/android-apk
+          APK_PATH=$(find android/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            echo "Debug APK not found!" >&2
+            exit 1
+          fi
+          cp "$APK_PATH" reports/android-apk/app-debug.apk
+          echo "apk_name=$(basename "$APK_PATH")" >> "$GITHUB_OUTPUT"
+          ls -lh reports/android-apk/app-debug.apk
+
+      - name: Record job status
+        if: always()
+        run: |
+          mkdir -p reports/android-apk
+          echo "{\"status\": \"${{ job.status }}\", \"apk_name\": \"app-debug.apk\"}" > reports/android-apk/job-status.json
+
+      - name: Upload Android APK artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: reports/android-apk/
+          retention-days: 14
+
+  # ============================================================================
+  # JOB 5 — VERIFY LIVE WEB DEPLOYMENT
+  # ============================================================================
+  verify-live-web:
+    name: "🔍 Verify Live Web Deployment"
+    needs:
+      - security-review
+      - backend-service-tests
+      - build-deploy-web
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Download web deployment info artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: web-deployment-info
+          path: downloaded-web
+
+      - name: Verify live web deployment reachability and smoke checks
+        env:
+          DEPLOY_URL: ${{ needs.build-deploy-web.outputs.deploy_url }}
+          DEPLOY_MODE: ${{ needs.build-deploy-web.outputs.deploy_mode }}
+        run: |
+          mkdir -p reports/verify-web
+          PREVIEW_PID=""
+          trap '[ -n "$PREVIEW_PID" ] && kill $PREVIEW_PID 2>/dev/null || true' EXIT
+
+          if [ "$DEPLOY_MODE" = "artifact-preview" ]; then
+            cd web
+            npm ci
+            rm -rf dist && cp -r ../downloaded-web/dist ./dist
+            npx vite preview --host 127.0.0.1 --port 4173 --strictPort > ../reports/verify-web/preview.log 2>&1 &
+            PREVIEW_PID=$!
+            cd ..
+          fi
+
+          HTTP_CODE="000"
+          for i in $(seq 1 30); do
+            HTTP_CODE=$(curl -s -o reports/verify-web/index.html -w "%{http_code}" "$DEPLOY_URL" || echo "000")
+            if [ "$HTTP_CODE" = "200" ]; then
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "Deployment check failed with HTTP $HTTP_CODE at $DEPLOY_URL" >&2
+            exit 1
+          fi
+
+          grep -q "AgriBid" reports/verify-web/index.html
+
+          D_URL="$DEPLOY_URL" D_MODE="$DEPLOY_MODE" D_CODE="$HTTP_CODE" \
+            node -e "require('fs').writeFileSync('reports/verify-web/verification-result.json', JSON.stringify({ url: process.env.D_URL, mode: process.env.D_MODE, http_status: Number(process.env.D_CODE), verified: true }, null, 2))"
+
+      - name: Upload live web verification artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-verification-report
+          path: reports/verify-web/
+          retention-days: 30
+
+  # ============================================================================
+  # JOB 6 — ANDROID APPIUM E2E
+  # ============================================================================
+  android-appium-e2e:
+    name: "🧪 Android Appium E2E"
+    needs:
+      - build-android-apk
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Android APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: downloaded-apk
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+
+      - name: Install Appium, UiAutomator2 driver, and Python test deps
+        run: |
+          npm install -g appium@2.12.1
+          appium driver install uiautomator2
+          python -m pip install --upgrade pip && pip install -r tests/requirements.txt
+
+      - name: Enable KVM if supported on runner
+        run: |
+          if [ -e /dev/kvm ]; then
+            sudo chmod 666 /dev/kvm || true
+          fi
+
+      - name: Boot Android emulator, install APK, start Appium, and run E2E tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            mkdir -p reports/android-appium
+            adb install -r downloaded-apk/app-debug.apk
+            adb shell monkey -p com.agribid.app -c android.intent.category.LAUNCHER 1 || true
+
+            appium --port 4723 > reports/android-appium/appium.log 2>&1 &
+            APPIUM_PID=$!
+            trap "adb logcat -d > reports/android-appium/logcat.txt || true; kill $APPIUM_PID 2>/dev/null || true" EXIT
+
+            for i in $(seq 1 30); do
+              if curl -fsS http://127.0.0.1:4723/status >/dev/null 2>&1; then
+                break
+              fi
+              sleep 1
+            done
+
+            export APPIUM_SERVER_URL="http://127.0.0.1:4723"
+            export ANDROID_APK_PATH="$(pwd)/downloaded-apk/app-debug.apk"
+            export REPORT_DIR="reports/android-appium"
+
+            pytest tests/mobile/test_android_appium.py \
+              --junitxml=reports/android-appium/android-appium-junit.xml \
+              --html=reports/android-appium/android-appium-report.html --self-contained-html
+
+      - name: Record job status
+        if: always()
+        run: |
+          mkdir -p reports/android-appium
+          echo "{\"status\": \"${{ job.status }}\"}" > reports/android-appium/job-status.json
+
+      - name: Upload Android Appium E2E results artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-appium-results
+          path: reports/android-appium/
+          retention-days: 30
+
+  # ============================================================================
+  # JOB 7 — WEB E2E TESTS
+  # ============================================================================
+  web-e2e-tests:
+    name: "🧪 Web E2E Tests"
+    needs:
+      - android-appium-e2e
+      - verify-live-web
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: agribid
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+
+      - name: Set up Google Chrome for Selenium
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Download web deployment artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: web-deployment-info
+          path: downloaded-web
+
+      - name: Prepare backend + MySQL and Python dependencies
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y mysql-client
+          mysql -h 127.0.0.1 -P 3306 -u root < database/schema.sql
+          mysql -h 127.0.0.1 -P 3306 -u root agribid < database/seed.sql
+          (cd backend && npm ci && npm run build)
+          python -m pip install --upgrade pip && pip install -r tests/requirements.txt
+
+      - name: Run Selenium Web E2E test suite
+        env:
+          PORT: "4000"
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_PORT: "3306"
+          MYSQL_USER: root
+          MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+          MYSQL_DATABASE: agribid
+          WEB_DEPLOY_URL: ${{ needs.build-deploy-web.outputs.deploy_url || 'http://127.0.0.1:4173' }}
+          DEPLOY_MODE: ${{ needs.build-deploy-web.outputs.deploy_mode || 'artifact-preview' }}
+          WEB_E2E_WITH_API: "true"
+          REPORT_DIR: reports/web-e2e
+        run: |
+          mkdir -p reports/web-e2e
+          export JWT_SECRET="$(openssl rand -hex 24)"
+
+          node backend/dist/index.js > reports/web-e2e/backend.log 2>&1 &
+          BACKEND_PID=$!
+          PREVIEW_PID=""
+          trap '[ -n "$PREVIEW_PID" ] && kill $PREVIEW_PID 2>/dev/null || true; kill $BACKEND_PID 2>/dev/null || true' EXIT
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4000/health >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$DEPLOY_MODE" = "artifact-preview" ]; then
+            cd web
+            npm ci
+            rm -rf dist && cp -r ../downloaded-web/dist ./dist
+            npx vite preview --host 127.0.0.1 --port 4173 --strictPort > ../reports/web-e2e/preview.log 2>&1 &
+            PREVIEW_PID=$!
+            cd ..
+            for i in $(seq 1 30); do
+              if curl -fsS http://127.0.0.1:4173 >/dev/null 2>&1; then
+                break
+              fi
+              sleep 1
+            done
+          fi
+
+          pytest tests/web/test_web_e2e.py \
+            --junitxml=reports/web-e2e/web-e2e-junit.xml \
+            --html=reports/web-e2e/web-e2e-report.html --self-contained-html
+
+      - name: Record job status
+        if: always()
+        run: |
+          mkdir -p reports/web-e2e
+          echo "{\"status\": \"${{ job.status }}\"}" > reports/web-e2e/job-status.json
+
+      - name: Upload Web E2E results artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-e2e-results
+          path: reports/web-e2e/
+          retention-days: 30
+
+  # ============================================================================
+  # JOB 8 — UNIFIED SUMMARY & REPORT DEPLOYMENT
+  # ============================================================================
+  unified-summary:
+    name: "📊 Unified Summary & Report Deployment"
+    needs:
+      - web-e2e-tests
+      - verify-live-web
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+
+      - name: Install reporting dependencies
+        run: python -m pip install --upgrade pip && pip install -r tests/requirements.txt
+
+      - name: Download all available pipeline artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded-artifacts
+
+      - name: Generate unified JSON, HTML, Excel, and Step Summary reports
+        id: gen_report
+        continue-on-error: true
+        run: |
+          mkdir -p reports/unified
+          python tests/reporting/generate_unified_report.py \
+            --artifacts-dir downloaded-artifacts \
+            --out-dir reports/unified \
+            --verify-web-result "${{ needs.verify-live-web.result }}" \
+            --web-e2e-result "${{ needs.web-e2e-tests.result }}" \
+            --step-summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload unified CI report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unified-ci-report
+          path: reports/unified/
+          retention-days: 30
+
+      - name: Enforce truthful pipeline exit status
+        if: steps.gen_report.outcome == 'failure'
+        run: |
+          echo "One or more required pipeline stages failed. See unified report." >&2
+          exit 1

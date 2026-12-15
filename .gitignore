@@ -47,6 +47,10 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 *.tsbuildinfo
+reports/
+.pytest_cache/
+__pycache__/
+**/__pycache__/
 
 # OS & IDE files
 .DS_Store
