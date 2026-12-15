@@ -95,22 +95,7 @@ router.post('/login', async (req: Request, res: Response) => {
         return;
       }
 
-      const hash = await bcrypt.hash(password, 10);
-      const targetRole = role || 'farmer';
-      const targetLang = language || 'en';
-      const defaultName = targetRole === 'dealer' ? 'Dealer' : 'Farmer';
-
-      const [result] = await pool.query<ResultSetHeader>(
-        'INSERT INTO users (name, mobile, password_hash, role, verified, rating, language) VALUES (?, ?, ?, ?, 0, 0, ?)',
-        [defaultName, cleanMobile, hash, targetRole, targetLang]
-      );
-      const [created] = await pool.query<UserRow[]>(
-        'SELECT * FROM users WHERE id = ?',
-        [result.insertId]
-      );
-      const user = await formatUser(created[0]);
-      const token = signToken({ userId: user.id, role: created[0].role });
-      res.json({ user, token });
+      res.status(401).json({ error: 'Invalid mobile number or password' });
       return;
     }
 
