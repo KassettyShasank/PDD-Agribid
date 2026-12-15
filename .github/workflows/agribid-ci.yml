@@ -447,7 +447,7 @@ jobs:
         run: |
           npm ci --legacy-peer-deps || npm install --legacy-peer-deps
           npm install -g appium@2.12.1
-          appium driver install uiautomator2
+          appium driver install uiautomator2@3.10.0
           python -m pip install --upgrade pip && pip install -r tests/requirements.txt
 
       - name: Enable KVM if supported on runner
@@ -477,10 +477,13 @@ jobs:
               fi
               sleep 1
             done
+            curl -fsS "http://127.0.0.1:8081/index.bundle?platform=android&dev=true&minify=false" > /dev/null || true
 
             adb install -r downloaded-apk/app-debug.apk
             adb shell monkey -p com.agribid.app -c android.intent.category.LAUNCHER 1 || true
 
+            export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+            export ANDROID_SDK_ROOT="$ANDROID_HOME"
             appium --port 4723 > reports/android-appium/appium.log 2>&1 &
             APPIUM_PID=$!
             trap "adb logcat -d > reports/android-appium/logcat.txt || true; kill $APPIUM_PID $METRO_PID 2>/dev/null || true" EXIT

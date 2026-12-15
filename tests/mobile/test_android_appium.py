@@ -50,7 +50,7 @@ def pytest_runtest_makereport(item, call):
 
 
 def test_app_launches_and_reaches_welcome(driver):
-    page = AndroidBasePage(driver, timeout=30)
+    page = AndroidBasePage(driver, timeout=60)
     page.wait_for_text("Sell Crops Directly to Best Dealers")
     page.tap_text("Get Started")
     page.wait_for_text("Upload your crops easily")
