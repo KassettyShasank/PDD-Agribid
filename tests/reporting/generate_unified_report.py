@@ -114,9 +114,9 @@ def main():
     load_cases = []
     for c in be_all_cases:
         ident = (c["classname"] + " " + c["name"]).lower()
-        if "test_security_suite" in ident or "dast" in ident or "sast" in ident:
+        if "test_security_suite" in ident:
             dast_cases.append(c)
-        elif "test_load_performance" in ident or "load" in ident:
+        elif "test_load_performance" in ident:
             load_cases.append(c)
         else:
             api_cases.append(c)
