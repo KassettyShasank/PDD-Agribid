@@ -1,0 +1,228 @@
+{
+  "generated_at": "2026-12-15T17:41:02.915477+00:00",
+  "run_id": "49602789615",
+  "run_number": "9",
+  "run_url": "https://github.com/KassettyShasank/PDD-Agribid/actions/runs/49602789615",
+  "commit": "c2f190c",
+  "branch": "main",
+  "overall_status": "FAIL",
+  "deploy_url": "http://127.0.0.1:4173",
+  "totals": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "pass_rate": 100.0
+  },
+  "domains": {
+    "Appium Mobile": {
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate": 0.0
+    },
+    "Selenium Web": {
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate": 0.0
+    },
+    "Backend API": {
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate": 100.0
+    },
+    "Security (SAST/DAST)": {
+      "total": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate": 100.0
+    },
+    "Load Performance": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate": 100.0
+    }
+  },
+  "load_metrics": {
+    "total_requests": 90,
+    "concurrency": 15,
+    "failures": 0,
+    "p50_ms": 22.17,
+    "p95_ms": 36.68,
+    "p99_ms": 46.45
+  },
+  "stages": [
+    {
+      "job": "Security Review",
+      "status": "PASS",
+      "details": "SAST: 3/3 passed; scanned 73 files; findings: 0",
+      "artifact": "security-report"
+    },
+    {
+      "job": "Backend Service Tests",
+      "status": "PASS",
+      "details": "API 8/8, DAST 4/4, Load 5/5",
+      "artifact": "backend-test-results"
+    },
+    {
+      "job": "Build & Deploy Web App",
+      "status": "PASS",
+      "details": "URL: http://127.0.0.1:4173 (artifact-preview)",
+      "artifact": "web-deployment-info"
+    },
+    {
+      "job": "Build Android APK",
+      "status": "PASS",
+      "details": "app-debug.apk",
+      "artifact": "android-apk"
+    },
+    {
+      "job": "Verify Live Web Deployment",
+      "status": "PASS",
+      "details": "HTTP 200 at http://127.0.0.1:4173",
+      "artifact": "web-verification-report"
+    },
+    {
+      "job": "Android Appium E2E",
+      "status": "FAIL",
+      "details": "0/0 passed (0 failed)",
+      "artifact": "android-appium-results"
+    },
+    {
+      "job": "Web E2E Tests",
+      "status": "SKIPPED",
+      "details": "0/0 passed (0 failed)",
+      "artifact": "web-e2e-results"
+    }
+  ],
+  "cases": [
+    {
+      "domain": "Backend API",
+      "name": "tests.api.test_backend_api::test_health_endpoint",
+      "status": "PASSED",
+      "time_sec": 0.004
+    },
+    {
+      "domain": "Backend API",
+      "name": "tests.api.test_backend_api::test_admin_self_signup_blocked",
+      "status": "PASSED",
+      "time_sec": 0.008
+    },
+    {
+      "domain": "Backend API",
+      "name": "tests.api.test_backend_api::test_duplicate_mobile_signup_returns_409",
+      "status": "PASSED",
+      "time_sec": 0.11
+    },
+    {
+      "domain": "Backend API",
+      "name": "tests.api.test_backend_api::test_login_success_and_wrong_password_and_role_mismatch",
+      "status": "PASSED",
+      "time_sec": 0.178
+    },
+    {
+      "domain": "Backend API",
+      "name": "tests.api.test_backend_api::test_auth_me_requires_valid_jwt",
+      "status": "PASSED",
+      "time_sec": 0.009
+    },
+    {
+      "domain": "Backend API",
+      "name": "tests.api.test_backend_api::test_otp_send_and_verify_flow",
+      "status": "PASSED",
+      "time_sec": 0.013
+    },
+    {
+      "domain": "Backend API",
+      "name": "tests.api.test_backend_api::test_crop_and_bid_full_lifecycle",
+      "status": "PASSED",
+      "time_sec": 0.169
+    },
+    {
+      "domain": "Backend API",
+      "name": "tests.api.test_backend_api::test_notifications_analytics_market_insights_and_reviews",
+      "status": "PASSED",
+      "time_sec": 0.03
+    },
+    {
+      "domain": "Security (SAST/DAST)",
+      "name": "tests.security.test_security_suite::test_sast_gitignore_blocks_secrets",
+      "status": "PASSED",
+      "time_sec": 0.0
+    },
+    {
+      "domain": "Security (SAST/DAST)",
+      "name": "tests.security.test_security_suite::test_sast_no_hardcoded_cloud_secrets_or_private_keys",
+      "status": "PASSED",
+      "time_sec": 0.007
+    },
+    {
+      "domain": "Security (SAST/DAST)",
+      "name": "tests.security.test_security_suite::test_sast_no_direct_sql_string_interpolation_from_request",
+      "status": "PASSED",
+      "time_sec": 0.001
+    },
+    {
+      "domain": "Security (SAST/DAST)",
+      "name": "tests.security.test_security_suite::test_dast_login_resists_sql_injection[' OR '1'='1]",
+      "status": "PASSED",
+      "time_sec": 0.003
+    },
+    {
+      "domain": "Security (SAST/DAST)",
+      "name": "tests.security.test_security_suite::test_dast_login_resists_sql_injection[admin' --]",
+      "status": "PASSED",
+      "time_sec": 0.003
+    },
+    {
+      "domain": "Security (SAST/DAST)",
+      "name": "tests.security.test_security_suite::test_dast_login_resists_sql_injection[9876543210' UNION SELECT 1--]",
+      "status": "PASSED",
+      "time_sec": 0.002
+    },
+    {
+      "domain": "Security (SAST/DAST)",
+      "name": "tests.security.test_security_suite::test_dast_protected_routes_block_unauthenticated_and_non_admin",
+      "status": "PASSED",
+      "time_sec": 0.011
+    },
+    {
+      "domain": "Load Performance",
+      "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload0]",
+      "status": "PASSED",
+      "time_sec": 0.003
+    },
+    {
+      "domain": "Load Performance",
+      "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload1]",
+      "status": "PASSED",
+      "time_sec": 0.003
+    },
+    {
+      "domain": "Load Performance",
+      "name": "tests.api.test_backend_api::test_signup_validation_rejects_invalid_inputs[payload2]",
+      "status": "PASSED",
+      "time_sec": 0.003
+    },
+    {
+      "domain": "Load Performance",
+      "name": "tests.api.test_backend_api::test_profile_update_and_image_upload",
+      "status": "PASSED",
+      "time_sec": 0.016
+    },
+    {
+      "domain": "Load Performance",
+      "name": "tests.load.test_load_performance::test_concurrent_api_load_and_latency",
+      "status": "PASSED",
+      "time_sec": 0.168
+    }
+  ]
+}
