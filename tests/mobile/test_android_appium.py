@@ -22,6 +22,13 @@ def driver():
     opts.device_name = os.getenv("ANDROID_DEVICE_NAME", "Android Emulator")
     opts.app_package = APP_PACKAGE
     opts.app_activity = APP_ACTIVITY
+    opts.app_wait_activity = "*"
+    opts.app_wait_duration = 30000
+    opts.auto_grant_permissions = True
+    opts.adb_exec_timeout = 60000
+    opts.uiautomator2_server_install_timeout = 60000
+    opts.uiautomator2_server_launch_timeout = 60000
+    opts.disable_window_animation = True
     if ANDROID_APK_PATH and Path(ANDROID_APK_PATH).exists():
         opts.app = str(Path(ANDROID_APK_PATH).resolve())
     opts.no_reset = False
@@ -40,6 +47,9 @@ def save_failure_screenshot(request, driver):
         shot_dir = Path(os.getenv("REPORT_DIR", "reports")) / "android-screenshots"
         shot_dir.mkdir(parents=True, exist_ok=True)
         driver.save_screenshot(str(shot_dir / f"{request.node.name}.png"))
+        (shot_dir / f"{request.node.name}.xml").write_text(
+            driver.page_source, encoding="utf-8"
+        )
 
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
